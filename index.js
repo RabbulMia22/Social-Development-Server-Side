@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -31,19 +31,28 @@ async function run() {
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
     const eventCollection = client.db("socialDevelopmentDB").collection("event");
+    const joinedEventCollection = client.db("socialDevelopmentDB").collection("joinedEvent");
 
     app.post('/events', async (req, res) => {
       const event = req.body;
       const result = await eventCollection.insertOne(event);
       res.send(result);
     });
-    
+
     app.get('/events', async (req, res) => {
-      const email = req.query.email;
-      const quary = email ? { email: email } : {};
-      const events = await eventCollection.find(quary).toArray();  
+      const events = await eventCollection.find().toArray();
       res.send(events);
-      console.log("Received query:", req.query);
+    });
+
+    app.get('/event/:id', async (req, res) => {
+      const id = req.params.id;
+      const event = await eventCollection.findOne({ _id: new ObjectId(id) });
+      res.send(event);
+    });
+    app.post('/joined-events', async (req, res) => {
+      const joinData = req.body;
+      const result = await joinedEventCollection.insertOne(joinData);
+      res.send(result);
     });
 
   } finally {
@@ -55,5 +64,5 @@ run().catch(console.dir);
 
 
 app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
+  console.log(`Server is running on port ${port}`);
 });
