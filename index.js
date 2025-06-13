@@ -30,7 +30,22 @@ async function run() {
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    const eventCollection = client.db("socialDevelopmentDB").collection("event");
+
+    app.post('/events', async (req, res) => {
+      const event = req.body;
+      const result = await eventCollection.insertOne(event);
+      res.send(result);
+    });
     
+    app.get('/events', async (req, res) => {
+      const email = req.query.email;
+      const quary = email ? { email: email } : {};
+      const events = await eventCollection.find(quary).toArray();  
+      res.send(events);
+      console.log("Received query:", req.query);
+    });
+
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
