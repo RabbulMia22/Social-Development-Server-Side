@@ -55,6 +55,13 @@ async function run() {
       res.send(result);
     });
 
+    app.get('/joined-events', async (req, res) => {
+      const userEmail = req.query.email;
+      const query = userEmail? { userEmail: userEmail }: {};
+      const joinedEvents = await joinedEventCollection.find(query).toArray();
+      res.send(joinedEvents);
+    });
+
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
