@@ -40,9 +40,14 @@ async function run() {
     });
 
     app.get('/events', async (req, res) => {
-      const events = await eventCollection.find().toArray();
-      res.send(events);
+      const creatorEmail = req.query.creatorEmail;
+      const query = creatorEmail ? { email: creatorEmail } : {};
+      const event = await eventCollection.find(query).toArray();
+      console.log('Recived', req.query);
+      
+      res.send(event);
     });
+
 
     app.get('/event/:id', async (req, res) => {
       const id = req.params.id;
@@ -57,7 +62,7 @@ async function run() {
 
     app.get('/joined-events', async (req, res) => {
       const userEmail = req.query.email;
-      const query = userEmail? { userEmail: userEmail }: {};
+      const query = userEmail ? { userEmail: userEmail } : {};
       const joinedEvents = await joinedEventCollection.find(query).toArray();
       res.send(joinedEvents);
     });
