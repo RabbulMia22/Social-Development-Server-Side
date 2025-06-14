@@ -44,8 +44,19 @@ async function run() {
       const query = creatorEmail ? { email: creatorEmail } : {};
       const event = await eventCollection.find(query).toArray();
       console.log('Recived', req.query);
-      
       res.send(event);
+    });
+
+    app.patch('/event/:id', async (req, res) => {
+      const id = req.params.id;
+      const updateData = req.body;
+      const filter = { _id: new ObjectId(id) };
+      const updateDoc = {
+        $set: updateData,
+      };
+      const result = await eventCollection.updateOne(filter, updateDoc);
+      res.send(result);
+
     });
 
 
