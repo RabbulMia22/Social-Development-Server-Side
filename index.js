@@ -58,7 +58,13 @@ async function run() {
       res.send(result);
     });
 
-
+    app.delete('/event/:id', async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const result = await eventCollection.deleteOne(filter);
+      res.send(result);
+    });
+    
     app.get('/event/:id', async (req, res) => {
       const id = req.params.id;
       const event = await eventCollection.findOne({ _id: new ObjectId(id) });
