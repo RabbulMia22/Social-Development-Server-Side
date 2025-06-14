@@ -56,7 +56,6 @@ async function run() {
       };
       const result = await eventCollection.updateOne(filter, updateDoc);
       res.send(result);
-
     });
 
 
