@@ -64,8 +64,8 @@ const verifyFirebaseToken = async (req, res, next) => {
 async function run() {
   try {
     await client.connect();
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    // await client.db("admin").command({ ping: 1 });
+    // console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
     const eventCollection = client.db("socialDevelopmentDB").collection("event");
     const joinedEventCollection = client.db("socialDevelopmentDB").collection("joinedEvent");
@@ -80,15 +80,8 @@ async function run() {
 
     app.get('/events', verifyFirebaseToken, async (req, res) => {
       const creatorEmail = req.query.creatorEmail;
-      // if (creatorEmail !== req.user.email) {
-      //   return res.status(403).json({ message: 'Forbidden: You can only access your own events.' });
-        
-      // }
-      // console.log('Authorization Header:', req.headers.authorization);
-
       const query = creatorEmail ? { email: creatorEmail } : {};
       const event = await eventCollection.find(query).toArray();
-     
       res.send(event);
     });
 
