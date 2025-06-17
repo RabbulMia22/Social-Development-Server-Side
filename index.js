@@ -17,14 +17,16 @@ const app = express();
 const port = process.env.PORT || 3000;
 app.use(cookieParser());
 
+
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: ['http://localhost:5173', 'https://social-development-e2439.web.app'],
   credentials: true,
   methods: ['GET', 'POST', 'DELETE', 'PUT', 'PATCH'],
+
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
-app.use(express.json());
 
+app.use(express.json());
 app.get('/', (req, res) => {
   res.send('Hello Worldkkkkk!');
 });
@@ -48,7 +50,7 @@ const verifyFirebaseToken = async (req, res, next) => {
   }
 
   const token = authHeader.split(' ')[1];
- 
+
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
     req.user = decodedToken;
@@ -63,7 +65,7 @@ const verifyFirebaseToken = async (req, res, next) => {
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();
     // await client.db("admin").command({ ping: 1 });
     // console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
@@ -76,7 +78,12 @@ async function run() {
       const result = await eventCollection.insertOne(event);
       res.send(result);
     });
-
+    app.get('/public-events', async (req, res) => {
+      const event = await eventCollection.find({}).toArray();
+      console.log('Public events fetched:', event);
+      
+      res.send(event);
+    });
 
     app.get('/events', verifyFirebaseToken, async (req, res) => {
       const creatorEmail = req.query.creatorEmail;
